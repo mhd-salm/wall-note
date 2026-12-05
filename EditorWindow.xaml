@@ -1,0 +1,170 @@
+<Window x:Class="WallNote.EditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="WallNote" WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True"
+        Background="Black" Topmost="True" ShowInTaskbar="False" WindowStartupLocation="Manual"
+        Left="0" Top="0" Width="800" Height="600" Opacity="0"
+        FontFamily="{StaticResource UiFont}"
+        Icon="Assets/app.ico" PreviewKeyDown="Window_PreviewKeyDown">
+  <Grid>
+
+    <!-- Everything inside Stage ends up in the saved wallpaper -->
+    <Grid x:Name="Stage" ClipToBounds="True">
+      <Rectangle x:Name="BgRect" Fill="Black"/>
+      <Image x:Name="BgImage" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
+      <InkCanvas x:Name="Ink" Background="Transparent"/>
+      <Canvas x:Name="Layer" IsHitTestVisible="False"
+              MouseLeftButtonDown="Layer_Down" MouseMove="Layer_Move" MouseLeftButtonUp="Layer_Up"/>
+    </Grid>
+
+    <!-- ============ floating toolbar (never saved into the wallpaper) ============ -->
+    <StackPanel x:Name="Toolbar" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,18,0,0">
+
+      <!-- dock: tools + actions -->
+      <Border Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource Hairline}" BorderThickness="1"
+              CornerRadius="22" Padding="8">
+        <Border.Effect>
+          <DropShadowEffect BlurRadius="30" ShadowDepth="6" Opacity="0.55"/>
+        </Border.Effect>
+        <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center">
+
+          <!-- tools, with a highlight that glides to the active one -->
+          <Grid x:Name="ToolsGrid" VerticalAlignment="Center">
+            <Border x:Name="ToolIndicator" Width="56" Height="54" CornerRadius="14" HorizontalAlignment="Left"
+                    Background="{StaticResource AccentGradient}" IsHitTestVisible="False">
+              <Border.RenderTransform><TranslateTransform x:Name="IndicatorMove"/></Border.RenderTransform>
+              <Border.Effect><DropShadowEffect Color="#5B8CFF" BlurRadius="18" ShadowDepth="0" Opacity="0.55"/></Border.Effect>
+            </Border>
+            <StackPanel x:Name="Bar" Orientation="Horizontal">
+              <RadioButton Style="{StaticResource ToolBtn}" Tag="Pen" GroupName="t" IsChecked="True" Checked="Tool_Checked">
+                <StackPanel>
+                  <Grid Width="24" Height="24" HorizontalAlignment="Center"><Path Style="{StaticResource Ico}" Data="{StaticResource IcoPen}"/></Grid>
+                  <TextBlock Text="Pen" HorizontalAlignment="Center" Margin="0,3,0,0"/>
+                </StackPanel>
+              </RadioButton>
+              <RadioButton Style="{StaticResource ToolBtn}" Tag="Marker" GroupName="t" Checked="Tool_Checked">
+                <StackPanel>
+                  <Grid Width="24" Height="24" HorizontalAlignment="Center"><Path Style="{StaticResource Ico}" Data="{StaticResource IcoMarker}"/></Grid>
+                  <TextBlock Text="Marker" HorizontalAlignment="Center" Margin="0,3,0,0"/>
+                </StackPanel>
+              </RadioButton>
+              <RadioButton Style="{StaticResource ToolBtn}" Tag="Eraser" GroupName="t" Checked="Tool_Checked">
+                <StackPanel>
+                  <Grid Width="24" Height="24" HorizontalAlignment="Center"><Path Style="{StaticResource Ico}" Data="{StaticResource IcoEraser}"/></Grid>
+                  <TextBlock Text="Eraser" HorizontalAlignment="Center" Margin="0,3,0,0"/>
+                </StackPanel>
+              </RadioButton>
+              <RadioButton Style="{StaticResource ToolBtn}" Tag="Select" GroupName="t" Checked="Tool_Checked">
+                <StackPanel>
+                  <Grid Width="24" Height="24" HorizontalAlignment="Center"><Path Style="{StaticResource Ico}" Data="{StaticResource IcoSelect}"/></Grid>
+                  <TextBlock Text="Select" HorizontalAlignment="Center" Margin="0,3,0,0"/>
+                </StackPanel>
+              </RadioButton>
+              <Border Width="1" Height="30" Background="{StaticResource Hairline}" Margin="6,0" VerticalAlignment="Center"/>
+              <RadioButton Style="{StaticResource ToolBtn}" Tag="Text" GroupName="t" Checked="Tool_Checked">
+                <StackPanel>
+                  <Grid Width="24" Height="24" HorizontalAlignment="Center"><Path Style="{StaticResource Ico}" Data="{StaticResource IcoText}"/></Grid>
+                  <TextBlock Text="Text" HorizontalAlignment="Center" Margin="0,3,0,0"/>
+                </StackPanel>
+              </RadioButton>
+              <RadioButton Style="{StaticResource ToolBtn}" Tag="Note" GroupName="t" Checked="Tool_Checked">
+                <StackPanel>
+                  <Grid Width="24" Height="24" HorizontalAlignment="Center"><Path Style="{StaticResource Ico}" Data="{StaticResource IcoNote}"/></Grid>
+                  <TextBlock Text="Note" HorizontalAlignment="Center" Margin="0,3,0,0"/>
+                </StackPanel>
+              </RadioButton>
+              <RadioButton Style="{StaticResource ToolBtn}" Tag="Box" GroupName="t" Checked="Tool_Checked">
+                <StackPanel>
+                  <Grid Width="24" Height="24" HorizontalAlignment="Center"><Path Style="{StaticResource Ico}" Data="{StaticResource IcoBox}"/></Grid>
+                  <TextBlock Text="Box" HorizontalAlignment="Center" Margin="0,3,0,0"/>
+                </StackPanel>
+              </RadioButton>
+              <RadioButton Style="{StaticResource ToolBtn}" Tag="Circle" GroupName="t" Checked="Tool_Checked">
+                <StackPanel>
+                  <Grid Width="24" Height="24" HorizontalAlignment="Center"><Path Style="{StaticResource Ico}" Data="{StaticResource IcoCircle}"/></Grid>
+                  <TextBlock Text="Circle" HorizontalAlignment="Center" Margin="0,3,0,0"/>
+                </StackPanel>
+              </RadioButton>
+              <RadioButton Style="{StaticResource ToolBtn}" Tag="Line" GroupName="t" Checked="Tool_Checked">
+                <StackPanel>
+                  <Grid Width="24" Height="24" HorizontalAlignment="Center"><Path Style="{StaticResource Ico}" Data="{StaticResource IcoLine}"/></Grid>
+                  <TextBlock Text="Line" HorizontalAlignment="Center" Margin="0,3,0,0"/>
+                </StackPanel>
+              </RadioButton>
+            </StackPanel>
+          </Grid>
+
+          <Border Width="1" Height="30" Background="{StaticResource Hairline}" Margin="8,0" VerticalAlignment="Center"/>
+
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <Button Style="{StaticResource PillBtn}" x:Name="UndoBtn" Content="Undo" Click="Undo_Click"/>
+            <Button Style="{StaticResource PillBtn}" x:Name="RedoBtn" Content="Redo" Click="Redo_Click"/>
+            <Button Style="{StaticResource PillBtn}" x:Name="DeleteBtn" Content="Delete" Click="Delete_Click"/>
+            <Button Style="{StaticResource PillBtn}" Content="Clear all" Click="Clear_Click" ToolTip="Remove every note and drawing"/>
+          </StackPanel>
+
+          <Border Width="1" Height="30" Background="{StaticResource Hairline}" Margin="8,0" VerticalAlignment="Center"/>
+
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <Button Style="{StaticResource AccentBtn}" x:Name="SaveBtn" Content="Save as wallpaper" Click="Save_Click"/>
+            <Button Style="{StaticResource PillBtn}" Content="Cancel" Click="Cancel_Click"/>
+            <Button Style="{StaticResource PillBtn}" x:Name="KeysBtn" Content="Keys" Click="Keys_Click" ToolTip="Keyboard shortcuts"/>
+            <Button Style="{StaticResource PillBtn}" x:Name="HideBtn" Content="Hide" Click="Hide_Click"/>
+          </StackPanel>
+        </WrapPanel>
+      </Border>
+
+      <!-- inspector: colours + size / font, slides in and out with the tool -->
+      <Border x:Name="Inspector" Margin="0,10,0,0" HorizontalAlignment="Center"
+              Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource Hairline}" BorderThickness="1"
+              CornerRadius="20" Padding="14,8">
+        <Border.Effect>
+          <DropShadowEffect BlurRadius="24" ShadowDepth="4" Opacity="0.5"/>
+        </Border.Effect>
+        <StackPanel Orientation="Horizontal">
+
+          <StackPanel x:Name="ColorsPanel" Orientation="Horizontal" VerticalAlignment="Center">
+            <StackPanel x:Name="Swatches" Orientation="Horizontal" VerticalAlignment="Center"/>
+            <Border Background="{StaticResource FieldBrush}" CornerRadius="8" Margin="8,0,4,0" VerticalAlignment="Center">
+              <TextBox x:Name="HexBox" Width="72" Background="Transparent" Foreground="{StaticResource TextBrush}"
+                       CaretBrush="White" BorderThickness="0" TextAlignment="Center" FontFamily="Consolas" FontSize="12.5"
+                       Padding="2,6" VerticalContentAlignment="Center" KeyDown="HexBox_KeyDown"
+                       ToolTip="Any colour: type #RRGGBB and press Enter"/>
+            </Border>
+            <ToggleButton x:Name="NoteTextBtn" Style="{StaticResource PillToggle}" Content="Text colour"
+                          Visibility="Collapsed"
+                          ToolTip="On: colours change the note's writing. Off: colours change the note's paper."/>
+          </StackPanel>
+
+          <!-- size of pen / marker / eraser / shapes -->
+          <Slider x:Name="SizeSlider" Style="{StaticResource SoftSlider}" Minimum="1" Maximum="80" Value="4"
+                  Width="130" Margin="12,0,2,0" VerticalAlignment="Center"
+                  ValueChanged="Size_Changed" PreviewMouseLeftButtonUp="Size_Done" ToolTip="Size"/>
+
+          <!-- font size + bold for text and notes -->
+          <StackPanel x:Name="FontPanel" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed" Margin="12,0,0,0">
+            <TextBlock Text="Font size" Foreground="{StaticResource TextDim}" FontSize="12"
+                       VerticalAlignment="Center" Margin="0,0,6,0"/>
+            <Button x:Name="FontDownBtn" Style="{StaticResource PillBtn}" Content="A−" Click="FontDown_Click"/>
+            <Border Background="{StaticResource FieldBrush}" CornerRadius="8" Margin="2,0" VerticalAlignment="Center">
+              <TextBox x:Name="FontBox" Width="48" Background="Transparent" Foreground="{StaticResource TextBrush}"
+                       CaretBrush="White" BorderThickness="0" TextAlignment="Center" FontSize="13"
+                       Padding="2,6" VerticalContentAlignment="Center" KeyDown="FontBox_KeyDown" LostFocus="FontBox_LostFocus"
+                       ToolTip="Type a size and press Enter"/>
+            </Border>
+            <Button x:Name="FontUpBtn" Style="{StaticResource PillBtn}" Content="A+" Click="FontUp_Click"/>
+            <ToggleButton x:Name="BoldBtn" Style="{StaticResource PillToggle}" Content="B" FontWeight="ExtraBold"
+                          Click="Bold_Click" Margin="6,0,0,0"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+
+    <Border x:Name="ShowBar" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Top"
+            Margin="0,18,0,0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource Hairline}"
+            BorderThickness="1" CornerRadius="16" Padding="4">
+      <Border.Effect><DropShadowEffect BlurRadius="20" ShadowDepth="4" Opacity="0.5"/></Border.Effect>
+      <Button Style="{StaticResource PillBtn}" Content="Show toolbar" Click="ShowBar_Click"/>
+    </Border>
+  </Grid>
+</Window>
